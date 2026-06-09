@@ -1,0 +1,9 @@
+# Copy to prod.tfvars -- DO NOT commit to version control
+
+resource_group_name       = "rg-bcdr-veeam-prod"
+location                  = "francecentral"
+storage_prefix            = "<3-8-char-prefix>"
+veeam_appliance_ip_ranges = ["<veeam-vm-private-ip>/32"]
+sql_server_resource_id    = "<sql-server-resource-id>"
+sql_server_name           = "<sql-server-name>"
+sql_database_name         = "BCDRDb"

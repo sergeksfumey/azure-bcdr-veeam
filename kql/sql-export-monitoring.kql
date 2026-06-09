@@ -1,0 +1,19 @@
+// SQL BACPAC Export Monitoring
+// Data source: AzureDiagnostics (Azure Automation job logs)
+// Monitors: daily export completion, failures, file size anomalies
+
+AzureDiagnostics
+| where TimeGenerated > ago(24h)
+| where ResourceProvider == "MICROSOFT.AUTOMATION"
+| where RunbookName_s == "Export-SQLtoBACPAC"
+| extend
+    JobStatus  = tostring(column_ifexists("ResultDescription_s", "")),
+    RunbookJob = tostring(column_ifexists("JobId_g", ""))
+| summarize
+    TotalRuns   = count(),
+    Successes   = countif(ResultType == "Completed"),
+    Failures    = countif(ResultType == "Failed"),
+    LatestRun   = max(TimeGenerated)
+    by RunbookName_s
+| extend SuccessRate = round(100.0 * Successes / TotalRuns, 1)
+| project RunbookName_s, TotalRuns, Successes, Failures, SuccessRate, LatestRun

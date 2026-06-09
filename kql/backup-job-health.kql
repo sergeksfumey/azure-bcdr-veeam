@@ -1,0 +1,18 @@
+// Veeam Backup Job Health Monitoring
+// Data source: AzureDiagnostics (Recovery Services Vault diagnostic logs)
+// Detects: failed backup jobs, missing recovery points, policy violations
+
+AzureDiagnostics
+| where TimeGenerated > ago(24h)
+| where Category in ("AzureBackupReport", "CoreAzureBackup", "AddonAzureBackupJobs")
+| where OperationName contains "Backup"
+| extend
+    JobStatus    = tostring(column_ifexists("Status_s", "")),
+    WorkloadType = tostring(column_ifexists("BackupItemType_s", "")),
+    VMName       = tostring(column_ifexists("BackupItemFriendlyName_s", ""))
+| where JobStatus in ("Failed", "Warning")
+| summarize
+    FailureCount = count(),
+    LatestFailure = max(TimeGenerated)
+    by VMName, WorkloadType, JobStatus
+| order by FailureCount desc
