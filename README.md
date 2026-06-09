@@ -258,7 +258,7 @@ Power BI (executive):
 ---
 
 ## Repository Structure
-
+```
 azure-bcdr-veeam/
 ├── terraform/
 │   ├── modules/
@@ -281,7 +281,7 @@ azure-bcdr-veeam/
 │   └── finops-storage-guide.md
 └── pipelines/
     └── azure-pipelines.yml
-
+```
 ---
 
 ## Key Trade-offs Summary
